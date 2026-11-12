@@ -1,13 +1,8 @@
-<script lang="ts" generics="CommandName extends string, Context">
-	export interface KeyBindingsProps<CommandName extends string, Context> {
-		commands: {
-			[Name in CommandName]: {
-				run: (context: Context) => void
-				caption?: (context: Context) => string
-				valid?: (context: Context) => boolean
-			}
-		}
-		context: Context
+<script lang="ts" generics="CommandName extends string">
+	import type { Command } from '$lib/commands'
+
+	export interface KeyBindingsProps<CommandName extends string> {
+		commands: Record<CommandName, Command>
 		mapping: KeyMap<CommandName>
 	}
 
@@ -19,9 +14,8 @@
 
 	const {
 		commands,
-		context,
 		mapping,
-	}: KeyBindingsProps<CommandName, Context> = $props()
+	}: KeyBindingsProps<CommandName> = $props()
 
 	const keys = $derived(
 		Map.groupBy(
@@ -36,7 +30,7 @@
 						return
 
 					const [key, ...modifiers] = Array.isArray(binding) ? binding : [binding]
-					const { run, valid = () => true } = command
+					const { action, disabled } = command
 
 					return {
 						key,
@@ -46,8 +40,8 @@
 							meta: modifiers.includes('meta'),
 							shift: modifiers.includes('shift'),
 						},
-						run,
-						valid,
+						action,
+						disabled,
 					}
 				})
 				.filter(binding => !!binding),
@@ -56,19 +50,18 @@
 	)
 
 	function handle(event: KeyboardEvent) {
-		const command = keys
-			.get(event.key)
-			?.find(command =>
-				command.modifiers.alt === event.altKey &&
-				command.modifiers.ctrl === event.ctrlKey &&
-				command.modifiers.meta === event.metaKey &&
-				command.modifiers.shift === event.shiftKey &&
-				command.valid(context)
-			)
+		const group = keys.get(event.key)
+		const command = group?.find(({ disabled, modifiers }) => (
+			modifiers.alt === event.altKey &&
+			modifiers.ctrl === event.ctrlKey &&
+			modifiers.meta === event.metaKey &&
+			modifiers.shift === event.shiftKey &&
+			(typeof disabled === 'function' ? disabled() : disabled) !== true
+		))
 
 		if (command) {
 			event.preventDefault()
-			command.run(context)
+			command.action()
 		}
 	}
 </script>

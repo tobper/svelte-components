@@ -42,8 +42,9 @@ export { default as Theme } from './components/Theme.svelte'
 export { default as ToggleButton } from './components/ToggleButton.svelte'
 
 export * from './components/Button.svelte'
-export * from './components/CommandPalette.svelte'
+export * from './components/CommandPalette.types'
 export * from './components/Layout.svelte'
+export * from './components/Render.svelte'
 export * from './components/Theme.svelte'
 
 /* Forms */
@@ -87,6 +88,7 @@ export * from './transitions/index.js'
 export * from './animations.js'
 export * from './ContextValue.svelte'
 export * from './css.js'
+export * from './commands.js'
 export * from './device.js'
 export * from './html.js'
 export * from './key_bindings.svelte'

@@ -1,6 +1,6 @@
+import type { Content } from '$lib/components/Render.svelte'
 import { normalize } from '$lib/normalization'
 import { unique_id } from '$lib/unique_id'
-import type { Component, Snippet } from 'svelte'
 import type { Attachment } from 'svelte/attachments'
 import { hash } from './hash'
 
@@ -22,9 +22,10 @@ export interface Option<T> {
 	type: 'option'
 	indent: number
 	id: string
-	icon?: Component | Snippet
+	icon?: Content
 	kbd?: string | string[]
 	details?: string
+	disabled: boolean
 	value: string
 	option: T
 	handlers?: Attachment<HTMLElement>
@@ -91,10 +92,11 @@ export function map_list_options<T>(
 	options: T[],
 	option_value?: (option: T) => string,
 	option_heading?: (option: T) => string | undefined,
-	option_icon?: (option: T) => Component | Snippet,
+	option_icon?: (option: T) => Content,
 	option_kbd?: (option: T) => string | string[] | undefined,
 	option_details?: (option: T) => string | undefined,
 	option_children?: (option: T) => T[] | undefined,
+	option_disabled?: (option: T) => boolean | undefined,
 ) {
 	const used_ids = new Set<string>()
 
@@ -115,10 +117,11 @@ export function map_list_options<T>(
 				kbd = option_kbd?.(option),
 				value = option_value?.(option) ?? `${option}`,
 				details = option_details?.(option),
+				disabled = option_disabled?.(option) ?? false,
 				id = calculate_id(parent_id, heading, details, value),
 				[children, child_count] = map(option_children?.(option), indent + 1, id)
 
-			const list_item: Option<T> = { type: 'option', indent, id, icon, kbd, details, value, option }
+			const list_item: Option<T> = { type: 'option', indent, id, icon, kbd, details, disabled, value, option }
 			const search_terms = normalize(value).split(' ')
 
 			mapped_options.push({ option, heading, children, list_item, search_terms })

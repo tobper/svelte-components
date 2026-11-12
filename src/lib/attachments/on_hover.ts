@@ -1,36 +1,48 @@
 import { on } from '$lib/html'
 import type { Attachment } from 'svelte/attachments'
 
-export function on_hover(
-	hover_in: (event: MouseEvent) => ((event: MouseEvent) => void) | void
-): Attachment
+type HoverIn = () => HoverOut | void
+type HoverOut = () => void
 
 export function on_hover(
-	hover_in: (event: MouseEvent) => void,
-	hover_out: (event: MouseEvent) => void,
-): Attachment
-
-export function on_hover(
-	...args:
-		| [hover_in: (event: MouseEvent) => ((event: MouseEvent) => void) | void]
-		| [hover_in: (event: MouseEvent) => void, hover_out: (event: MouseEvent) => void]
+	on_enter?: HoverIn,
+	on_exit?: HoverOut
 ): Attachment<HTMLElement> {
 	return element => {
-		const [hover_in] = args
-		let hover_out: ((event: MouseEvent) => void) | void
+		let entered = false
+		let enter_result: HoverOut | void
 
-		return on(element, {
+		const remove_handlers = on(element, {
 			mouseover(event) {
 				if (!is_child(event.relatedTarget))
-					hover_out = hover_in(event) ?? args[1]
+					enter()
 			},
 			mouseout(event) {
-				if (hover_out && !is_child(event.relatedTarget)) {
-					hover_out(event)
-					hover_out = undefined
-				}
+				if (!is_child(event.relatedTarget))
+					exit()
 			}
 		})
+
+		return () => {
+			remove_handlers()
+
+			if (entered)
+				exit()
+		}
+
+		function enter() {
+			entered = true
+			enter_result = on_enter?.()
+		}
+
+		function exit() {
+			if (enter_result) {
+				enter_result()
+				enter_result = undefined
+			}
+
+			on_exit?.()
+		}
 
 		function is_child(related: EventTarget | null) {
 			return (

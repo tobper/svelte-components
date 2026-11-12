@@ -1,7 +1,7 @@
 <script lang="ts" generics="T">
 	import { create_list_items, find_options, map_list_options, type ListItem, type Option } from '$lib/internal'
 	import { create_normalized_lookup } from '$lib/normalization'
-	import { type ComponentProps, type Snippet } from 'svelte'
+	import { untrack, type ComponentProps, type Snippet } from 'svelte'
 	import type { ClassValue, HTMLColAttributes } from 'svelte/elements'
 	import { list_navigation, on_resize, virtualized_list } from '../attachments'
 	import { handle_keyboard_event, on, scroll_into_view, type ElementReference } from '../html.js'
@@ -14,7 +14,9 @@
 	import ListItemText from './ListItemText.svelte'
 	import type { Content } from './Render.svelte'
 
-	type ListItemOptionProps = ComponentProps<typeof ListItemOption>;
+	type ListItemOptionProps = ComponentProps<typeof ListItemOption>
+	type OnActivate = (option: T, value: string) => void | OnDeactivate
+	type OnDeactivate = () => void
 
 	interface SelectList {
 		/**
@@ -75,6 +77,10 @@
 		 */
 		option_details?: (option: T) => string | undefined
 		/**
+		 * ...
+		 */
+		option_disabled?: (option: T) => boolean | undefined
+		/**
 		 * Callback that is called for each option to determine the children of the option.
 		 */
 		option_children?: (option: T) => T[] | undefined
@@ -97,11 +103,11 @@
 		/**
 		 * Callback is called when an option is activated.
 		 */
-		on_activate?: (option: T, value: string) => void
+		on_activate?: OnActivate
 		/**
 		 * Callback is called when an option is deactivated.
 		 */
-		on_deactivate?: () => void
+		on_deactivate?: OnDeactivate
 		/**
 		 * Callback is called when an option is selected.
 		 */
@@ -190,6 +196,7 @@
 		option_kbd,
 		option_details,
 		option_children,
+		option_disabled,
 		value: selected_value = $bindable(null),
 		transition,
 		virtualized,
@@ -205,6 +212,8 @@
 
 		...list_props
 	}: SelectList = $props()
+
+	let active_item = $state<Option<T>>()
 	let list_element = $state<HTMLElement>()
 
 	set_list_context({
@@ -225,6 +234,7 @@
 			option_kbd,
 			option_details,
 			option_children,
+			option_disabled,
 		)
 	)
 	/** Mapped options filtered by provided filter text. */
@@ -286,41 +296,43 @@
 	const visible_items = $derived(
 		virtualize?.list_items ?? filtered_list_items
 	)
-	const active_item = $derived(
-		active_item_id && (option_items.find(item => item.id === active_item_id) ?? null)
-	)
 	const selected_item = $derived(
-		selected_value && (option_items.find(item => item.value === selected_value) ?? null)
+		selected_value ? option_items.find(item => item.value === selected_value) : undefined
 	)
 
-	// Activate, Deactivate
-	function activate(item_id: string) {
-		if (active_item_id === item_id)
-			return
+	$effect(() => {
+		active_item = active_item_id
+	 		? option_items.find(item => item.id === active_item_id)
+			: undefined
 
-		active_item_id = item_id
+		return untrack(() => {
+			if (!active_item)
+				return
 
-		if (active_item) {
 			if (on_activate) {
 				const { option, value } = active_item
-				on_activate(option, value)
+				const deactivate = on_activate(option, value)
+
+				return () => {
+					deactivate?.()
+					on_deactivate?.()
+				}
 			}
-		}
-		else
-			// This shouldn't happen, but will if trying to activate an id that doesn't exist
-			active_item_id = null
+			else if (on_deactivate) {
+				return () => on_deactivate()
+			}
+		})
+	})
+
+
+	// Activate, Deactivate
+
+	function activate(item_id: string) {
+		active_item_id = item_id
 	}
 
 	function deactivate() {
-		if (selected_item) {
-			if (active_item_id !== selected_item.id) {
-				activate(selected_item.id)
-			}
-		}
-		else if (active_item_id !== null) {
-			active_item_id = null
-			on_deactivate?.()
-		}
+		active_item_id = selected_item?.id ?? null
 	}
 
 
@@ -366,6 +378,7 @@
 	{@attach !controlled_by && on({
 		keydown: handle_keyboard_event('allow_default', {
 			'Escape': () => {
+				active_item_id = selected_item?.id ?? null
 				deactivate()
 				scroll_to_selected_item()
 			},
@@ -399,19 +412,18 @@
 				current={item.id === active_item_id}
 				selected={item.value != undefined && item.value === selected_value}
 				content={content && option_content}
-				icon={icon && option_icon || item.icon}
+				disabled={item.disabled}
+				icon={item.icon || icon && option_icon}
 				kbd={item.kbd}
-				details={details && option_details || item.details}
+				details={item.details || details && option_details}
 				label={item.value}
 				transition={transition}
 				on_activate={() => {
 					activate(item.id)
-					// active_item_id = item.id;
 				}}
 				on_deactivate={() => {
 					if (active_item_id === item.id)
 						deactivate()
-						// active_item_id = null;
 				}}
 				on_select={() => {
 					select(item)

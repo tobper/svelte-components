@@ -1,59 +1,21 @@
-<script lang="ts" module>
-	export type Value<T> = T | (() => T);
-
-	export type CommandPaletteOption =
-		| CommandPaletteActionOption
-		| CommandPaletteGroupOption;
-
-	export interface CommandPaletteActionOption {
-		icon: Snippet | Component
-		label: string
-		action: Value<CommandPaletteAction | CommandPaletteActionGroup>
-		state?: Value<string | undefined>
-	}
-
-	export interface CommandPaletteGroupOption {
-		icon: Snippet | Component
-		label: string
-		children: Value<CommandPaletteActionOption[]>
-		caption?: Value<string | undefined>
-		state?: Value<string | undefined>
-	}
-
-	export interface CommandPaletteAction {
-		run(): void
-		name?: string
-		caption?: Value<string | undefined>
-		valid?: Value<boolean | undefined>
-	}
-
-	export interface CommandPaletteActionGroup {
-		default:  CommandPaletteAction
-		alt?:  CommandPaletteAction
-		control?:  CommandPaletteAction
-		meta?:  CommandPaletteAction
-		shift?:  CommandPaletteAction
-	}
-</script>
-
-<script lang="ts">
+<script lang="ts" generics="Icon">
+	import type { Command, CommandValue } from '$lib/commands'
 	import { handle_keyboard_event } from '$lib/html'
 	import { getModifierKeys } from '$lib/key_bindings.svelte'
 	import { create_normalized_lookup } from '$lib/normalization'
-	import { tick, untrack, type Component, type Snippet } from 'svelte'
+	import { tick, untrack } from 'svelte'
+	import type { CommandPaletteOption } from './CommandPalette.types'
 	import Dialog from './Dialog.svelte'
 	import DialogContent from './DialogContent.svelte'
 	import DialogFooter from './DialogFooter.svelte'
 	import Kbd from './Kbd.svelte'
+	import type { Content } from './Render.svelte'
 	import SelectList from './SelectList.svelte'
 
-	type Option = CommandPaletteOption;
-	type Action =  CommandPaletteAction;
-	type ActionModifier = keyof CommandPaletteActionGroup;
-	type ActionOption = CommandPaletteActionOption;
-	type GroupOption = CommandPaletteGroupOption;
+	type Option = CommandPaletteOption<Icon>
 
 	interface CommandPaletteProps {
+		icon: (value: Icon) => Content
 		keys?: (command: string) => string | string[] | undefined
 		options: Option[]
 		query?: string
@@ -63,6 +25,7 @@
 	const modifier_keys = getModifierKeys()
 
 	let {
+		icon,
 		keys,
 		options: root_options,
 		query = $bindable(''),
@@ -71,23 +34,23 @@
 
 	let input_element = $state<HTMLInputElement>()
 	let list = $state<SelectList<Option>>()
-	let all_actions_visible = $state(false)
-	let selected_group = $state<{ query: string; option: GroupOption }>()
-	let current_option = $state<Option>()
+	let selected_group = $state<{ query: string; label: string; options: Option[] }>()
+	let active_option = $state<Option>()
 
-	const current_lookup = $derived(
-		createLookup(
-			selected_group
-				? getValue(selected_group.option.children)
-				: root_options,
-		)
-	)
+	const find_options = $derived.by(() => {
+		const options = selected_group
+			? getValue(selected_group.options)
+			: root_options
+
+		const lookup = create_normalized_lookup(options, option => option.label)
+
+		return lookup.find_all
+	})
+
 	const filtered_options = $derived(
 		query
-			? current_lookup.find_all(query)
-			: selected_group
-				? getValue(selected_group.option.children)
-				: []
+			? find_options(query)
+			: getValue(selected_group?.options ?? [])
 	)
 
 	$effect(() => {
@@ -98,11 +61,11 @@
 			if (!selected_group)
 				return
 
-			const selected_label = selected_group.option.label
+			const selected_label = selected_group.label
 			const updated_group = updated_options.find(o => o.label === selected_label)
 
-			if (isGroupOption(updated_group))
-				selected_group.option = updated_group
+			if (updated_group && 'options' in updated_group.command)
+				selected_group.options = getValue(updated_group.command.options)
 			else
 				selected_group = undefined
 		})
@@ -113,72 +76,23 @@
 		const updated_options = filtered_options
 
 		untrack(() => {
-			if (current_option) {
-				const current_option_label = current_option.label
+			if (active_option) {
+				const active_option_label = active_option.label
 
 				// Find the previous option in the updated list
-				current_option = updated_options.find(o => o.label === current_option_label)
+				active_option = updated_options.find(o => o.label === active_option_label)
 			}
 
-			if (!current_option && updated_options.length)
-				current_option = updated_options[0]
+			if (!active_option && updated_options.length)
+				active_option = updated_options[0]
 
-			activateCurrentOption()
+			activateActiveOptionListItem()
 		})
 	})
 
-	function createLookup(options: Option[]) {
-		return create_normalized_lookup(options, option => option.label)
-	}
-
-	function select(option: Option) {
-		if (isDisabled(option))
-			return
-
-		if (isActionOption(option)) {
-			const [action] = getModifiedAction(option)
-
-			visible = false
-			action.run()
-		} else {
-			showChildren(option)
-		}
-	}
-
-	function activateCurrentOption() {
-		if (current_option)
-			list?.activate_item_starting_with(current_option.label)
-	}
-
-	function selectCurrentOption() {
-		if (current_option)
-			select(current_option)
-	}
-
-	function showChildren(option: GroupOption) {
-		selected_group = { query, option }
-		query = ''
-	}
-
-	function hasMultipleActions(option: ActionOption) {
-		const action = getValue(option.action)
-
-		if ('run' in action)
-			return false
-
-		return (
-			!!action.alt ||
-			!!action.control ||
-			!!action.meta ||
-			!!action.shift
-		)
-	}
-
-	function showAllActions() {
-		if (!current_option || !isActionOption(current_option))
-	 		return
-
-		all_actions_visible = !all_actions_visible
+	function activateActiveOptionListItem() {
+		if (active_option)
+			list?.activate_item_starting_with(active_option.label)
 	}
 
 	function clear() {
@@ -190,6 +104,36 @@
 
 	function closeDialog() {
 		visible = false
+	}
+
+	function select(option: Option) {
+		const command = getModifiedCommand(option)
+		if (command) {
+			if (isDisabled(command))
+				return
+
+			visible = false
+			command.action()
+		}
+		else if ('options' in option.command) {
+			selectGroup(option)
+		}
+	}
+
+	function selectActiveOption() {
+		if (active_option)
+			select(active_option)
+	}
+
+	function selectGroup(option: Option) {
+		if ('options' in option.command) {
+			selected_group = {
+				query,
+				label: option.label,
+				options: getValue(option.command.options)
+		 	}
+			query = ''
+		}
 	}
 
 	function popGroup() {
@@ -204,94 +148,35 @@
 		})
 	}
 
-	function getDefaultAction(option: ActionOption) {
-		const action = getValue(option.action)
-
-		return 'run' in action
-			? action
-			: action.default
+	function getModifiedCommand(option: Option): Command | undefined {
+		const { modifiers } = option
+		return (
+			(modifier_keys.alt && modifiers?.alt) ||
+			(modifier_keys.control && modifiers?.control) ||
+			(modifier_keys.meta && modifiers?.meta) ||
+			(modifier_keys.shift && modifiers?.shift) ||
+			('action' in option.command ? option.command : undefined)
+		)
 	}
 
-	function getCaption(value: Action | GroupOption) {
-		return 'children' in value
-			? getValue(value.caption) ?? `Show ${value.label}`
-			: getValue(value.caption) ?? value.name
+	function getValue<T>(arg: CommandValue<T>) {
+		return arg instanceof Function ? arg() : arg
 	}
 
 	function getKbd(option: Option) {
-		if (!keys || isGroupOption(option))
+		if (!keys)
 			return undefined
 
-		const [{ name }] = getModifiedAction(option)
+		const command = getModifiedCommand(option)
+		const name = command?.name
 		const kbd = name && keys(name)
 
 		return kbd
 	}
 
-	function getState(option: Pick<Option, 'state'>) {
-		return getValue(option.state)
-	}
-
-	function getModifiedAction(option: ActionOption): [Action, string[]] {
-		const action = getValue(option.action)
-
-		if ('run' in action)
-			return [action, []]
-
-		if (modifier_keys.alt && action.alt)
-			return [action.alt, ['alt']]
-
-		if (modifier_keys.control && action.control)
-			return [action.control, ['control']]
-
-		if (modifier_keys.meta && action.meta)
-			return [action.meta, ['meta']]
-
-		if (modifier_keys.shift && action.shift)
-			return [action.shift, ['shift']]
-
-		return [action.default, []]
-	}
-
-	function getModifierActions(option: ActionOption) {
-		if ('run' in option.action)
-			return []
-
-		return Object
-			.entries(option.action)
-			.filter(([modifier]) => modifier !== 'default')
-			.filter((action): action is [ActionModifier,  CommandPaletteAction] =>
-				action[1] !== undefined
-			)
-			.map(([modifier, action]) => ({ modifier, action }))
-	}
-
-	function getValue<T>(arg: Value<T>) {
-		return arg instanceof Function ? arg() : arg
-	}
-
-	function isDisabled(option_or_action: Option | Action) {
-		if ('run' in option_or_action) {
-			const action = option_or_action
-			const valid = getValue(action.valid) ?? true
-			return !valid
-		}
-
-		if (isActionOption(option_or_action)) {
-			const option = option_or_action
-			const [action] = getModifiedAction(option)
-			return isDisabled(action)
-		}
-
-		return false
-	}
-
-	function isActionOption(option?: Option): option is ActionOption {
-		return !!option && 'action' in option
-	}
-
-	function isGroupOption(option?: Option): option is GroupOption {
-		return !!option && 'children' in option
+	function isDisabled(command: Command) {
+		const disabled = getValue(command.disabled) ?? false
+		return disabled
 	}
 </script>
 
@@ -303,7 +188,7 @@
 	on_open={() => {
 		tick().then(() => {
 			input_element?.select()
-			activateCurrentOption()
+			activateActiveOptionListItem()
 		})
 	}}
 	on_closed={() =>
@@ -320,7 +205,7 @@
 					}}
 					tabindex={-1}
 				>
-					{selected_group.option.label}:
+					{selected_group.label}:
 				</button>
 			{/if}
 			<input
@@ -329,12 +214,11 @@
 				type="text"
 				bind:value={query}
 				onkeydown={event => handle_keyboard_event(event, {
-					'Enter': current_option ? selectCurrentOption : undefined,
+					'Enter': selectActiveOption,
 					'Backspace': selected_group && query.length === 0 ? clear : undefined,
 					'Escape': event.shiftKey
 						? closeDialog
 						: (selected_group || query.length) ? clear : closeDialog,
-					'Tab': current_option ? showAllActions : undefined,
 				})}
 			/>
 		</search>
@@ -345,53 +229,62 @@
 			<SelectList
 				bind:this={list}
 				controlled_by={input_element}
-				options={filtered_options}
-				option_icon={option => option.icon}
+				options={visible ? filtered_options : []}
+				option_icon={option => icon(getValue(option.icon))}
 				option_value={option => option.label}
 				option_kbd={option => getKbd(option)}
-				option_details={option => getState(option)}
+				option_details={option => getValue(option.caption)}
 				virtualized
-				on_activate={option => current_option = option}
+				on_activate={option => {
+					active_option = option
+
+					if (option.activate)
+						return option.activate()
+				}}
 				on_select={option => select(option)}
 			/>
 		</DialogContent>
 	{/if}
 	<DialogFooter>
-		{#if current_option}
-			{#if isGroupOption(current_option)}
-				<button onclick={selectCurrentOption}>
-					{getCaption(current_option)}
-					<Kbd key="enter" />
-				</button>
-			{:else}
-				{#if hasMultipleActions(current_option) && !all_actions_visible}
-					<button onclick={showAllActions} class="show-all-actions">
-						Show all actions
-						<Kbd key="tab" />
-					</button>
-				{/if}
+		{#if active_option}
+			{@const option = active_option}
 
-				{#if all_actions_visible}
-					{#each getModifierActions(current_option) as { modifier, action } (modifier)}
-						<button disabled={isDisabled(action)} onclick={selectCurrentOption}>
-							{getCaption(action)}
+			{#if option.modifiers}
+				{@const modifiers = Object.entries(option.modifiers).filter(([, command]) => command)}
+				{#each modifiers as [modifier, command] (modifier)}
+					<div
+						class="command"
+						class:active={modifier_keys.matches({ [modifier]: true })}
+					>
+						<button
+							disabled={isDisabled(command)}
+							onclick={selectActiveOption}
+						>
+							<span class="caption">
+								{getValue(command.label)}
+							</span>
 							<Kbd key={[modifier, 'enter']} />
 						</button>
-					{/each}
+					</div>
+				{/each}
+			{/if}
 
-					{@const default_action = getDefaultAction(current_option)}
-					<button disabled={isDisabled(default_action)} onclick={selectCurrentOption}>
-						{getCaption(default_action)}
+			<div class="command">
+				{#if 'options' in option.command}
+					<button onclick={() => selectGroup(option)}>
+						{option.command.label}
 						<Kbd key="enter" />
 					</button>
 				{:else}
-					{@const [modified_action, modifiers] = getModifiedAction(current_option)}
-					<button disabled={isDisabled(modified_action)} onclick={selectCurrentOption}>
-						{getCaption(modified_action)}
-						<Kbd key={[...modifiers, 'enter']} />
+					<button
+						disabled={isDisabled(option.command)}
+						onclick={selectActiveOption}
+					>
+						{getValue(option.command.label)}
+						<Kbd key="enter" />
 					</button>
 				{/if}
-			{/if}
+			</div>
 		{/if}
 	</DialogFooter>
 </Dialog>

@@ -240,6 +240,8 @@
 	--transition__duration--fast: .2s;
 	--transition__duration--instant: .1s;
 
+	--transition__easing--out-quart: cubic-bezier(.165, .84, .44, 1);
+
 	@media (prefers-reduced-motion) {
 		--transition__duration--medium: 0s;
 		--transition__duration--fast: 0s;

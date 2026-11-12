@@ -1,7 +1,7 @@
 import type { Component, Snippet } from 'svelte'
 
 export function is_component(
-	value: Snippet | Component
+	value: Snippet<unknown[]> | Component
 ): value is Component {
 	const prototype = Object.getOwnPropertyDescriptor(value, 'prototype')
 	return prototype?.writable === true

@@ -1,22 +1,46 @@
-import { create_normalized_lookup, seconds } from '$lib'
-import { IconAlignJustified, IconAppWindow, IconCalendar, IconCarouselHorizontal, IconForms, IconKeyboard, IconList, IconMenu, IconMessage, IconPalette, IconRectangle, IconSortAscendingNumbers, IconTable, IconTypography } from '@tabler/icons-svelte-runes'
+import { create_normalized_lookup, match, seconds } from '$lib'
+import { IconAlignJustified, IconAppWindow, IconCalendar, IconCarouselHorizontal, IconForms, IconKeyboard, IconList, IconMenu, IconMessage, IconNotes, IconPalette, IconRectangle, IconSettings, IconSortAscendingNumbers, IconTable, IconTypography } from '@tabler/icons-svelte-runes'
+import type { Component } from 'svelte'
 
 export const nav_items = [
-	[IconTypography, 'Typography', ''],
-	[IconPalette, 'Palette', '/palette'],
-	[IconRectangle, 'Button', '/button'],
-	[IconCalendar, 'Calendar', '/calendar'],
-	[IconCarouselHorizontal, 'Carousel', '/carousel'],
-	[IconAppWindow, 'Command palette', '/commands'],
-	[IconMessage, 'Dialog', '/dialog'],
-	[IconForms, 'Form', '/form'],
-	[IconList, 'List', '/list'],
-	[IconKeyboard, 'Kbd', '/kbd'],
-	[IconMenu, 'Menu', '/menu'],
-	[IconSortAscendingNumbers, 'Odometer', '/odometer'],
-	[IconAlignJustified, 'Page content', '/page-content'],
-	[IconTable, 'Table', '/table'],
+	['Typography', ''],
+	['Palette', '/palette'],
+	['Button', '/button'],
+	['Calendar', '/calendar'],
+	['Carousel', '/carousel'],
+	['Command palette', '/commands'],
+	['Dialog', '/dialog'],
+	['Form', '/form'],
+	['List', '/list'],
+	['Kbd', '/kbd'],
+	['Menu', '/menu'],
+	['Odometer', '/odometer'],
+	['Page content', '/page-content'],
+	['Table', '/table'],
 ] as const
+
+export const icons: Record<string, Component> = {
+	'Pages': IconNotes,
+	'Settings': IconSettings,
+	'Command palette': IconAppWindow,
+	'Page content': IconAlignJustified,
+	'Button': IconRectangle,
+	'Calendar': IconCalendar,
+	'Carousel': IconCarouselHorizontal,
+	'Dialog': IconMessage,
+	'Form': IconForms,
+	'Kbd': IconKeyboard,
+	'List': IconList,
+	'Menu': IconMenu,
+	'Odometer': IconSortAscendingNumbers,
+	'Palette': IconPalette,
+	'Table': IconTable,
+	'Typography': IconTypography,
+}
+
+export function get_icon(icon: keyof typeof icons) {
+	return match(icon, icons)
+}
 
 export const fruits = [
 	'Apple',

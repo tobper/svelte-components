@@ -19,7 +19,7 @@
 		selected?: boolean
 		transition?: TransitionValue
 
-		on_activate?: () => void
+		on_activate?: () => void | (() => void)
 		on_deactivate?: () => void
 		on_select?: () => void
 	}
@@ -64,10 +64,7 @@
 	{@attach !disabled && on({
 		click: () => on_select?.(),
 	})}
-	{@attach !disabled && on_hover(
-		() => on_activate?.(),
-		() => on_deactivate?.(),
-	)}
+	{@attach !disabled && on_hover(on_activate, on_deactivate)}
 	{...attachments}
 >
 	{#if content}

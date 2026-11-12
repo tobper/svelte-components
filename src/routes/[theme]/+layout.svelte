@@ -4,7 +4,7 @@
 	import { Device, device, Layout, ListItemLink, SidebarToggleButton, Theme, ToggleButton, type Scheme } from '$lib/index.js'
 	import { IconAppWindow, IconBrandGithub, IconMenu2, IconMoon, IconSun, IconX } from '@tabler/icons-svelte-runes'
 	import { type LayoutRouteId } from './$types.js'
-	import { nav_items } from './data.js'
+	import { get_icon, nav_items } from './data.js'
 	import { create_scheme_context } from './theme_context.svelte.js'
 
 	let { children, data } = $props()
@@ -73,17 +73,14 @@
 	{#snippet sidebar()}
 		<nav>
 			<ul>
-				{#each nav_items as [Icon, text, relative_url] (text)}
+				{#each nav_items as [text, relative_url] (text)}
 					{@const route_id: LayoutRouteId = `/[theme]${relative_url}`}
 					<ListItemLink
 						current={page.route.id === route_id}
 						href={resolve(route_id, { theme: current_theme })}
+						icon={get_icon(text)}
 						label={text}
-					>
-						{#snippet icon()}
-							<Icon />
-						{/snippet}
-					</ListItemLink>
+					/>
 				{/each}
 			</ul>
 			<ul>

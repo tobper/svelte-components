@@ -97,7 +97,7 @@
 
 	.digit {
 		display: flex;
-		transition: transform var(--transition__duration--medium) cubic-bezier(.165, .84, .44, 1);
+		transition: transform var(--transition__duration--medium) var(--transition__easing--out-quart);
 
 		&.up {
 			flex-direction: column-reverse;

@@ -28,5 +28,19 @@ export function getModifierKeys() {
 		get control() { return control },
 		get meta() { return meta },
 		get shift() { return shift },
+		get none() { return !alt && !control && !meta && !shift },
+		matches(other: {
+			alt?: boolean
+			control?: boolean
+			meta?: boolean
+			shift?: boolean
+		}) {
+			return (
+				alt === (other.alt ?? false) &&
+				control === (other.control ?? false) &&
+				meta === (other.meta ?? false) &&
+				shift === (other.shift ?? false)
+			)
+		}
 	}
 }
