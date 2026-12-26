@@ -36,6 +36,7 @@
 	let list = $state<SelectList<Option>>()
 	let selected_group = $state<{ query: string; label: string; options: Option[] }>()
 	let active_option = $state<Option>()
+	let all_commands_visible = $state(false)
 
 	const find_options = $derived.by(() => {
 		const options = selected_group
@@ -136,6 +137,10 @@
 		}
 	}
 
+	function toggleAllCommandsVisible() {
+		all_commands_visible = !all_commands_visible
+	}
+
 	function popGroup() {
 		if (!selected_group)
 			return
@@ -219,6 +224,7 @@
 					'Escape': event.shiftKey
 						? closeDialog
 						: (selected_group || query.length) ? clear : closeDialog,
+					'Tab': active_option ? toggleAllCommandsVisible : undefined,
 				})}
 			/>
 		</search>
@@ -250,11 +256,22 @@
 			{@const option = active_option}
 
 			{#if option.modifiers}
+				<div class="show-all-commands" class:folded={all_commands_visible}>
+					<button onclick={toggleAllCommandsVisible}>
+						<span class="caption">
+							Show all commands
+						</span>
+						<Kbd key='tab' />
+					</button>
+				</div>
+
 				{@const modifiers = Object.entries(option.modifiers).filter(([, command]) => command)}
 				{#each modifiers as [modifier, command] (modifier)}
+					{@const active = modifier_keys.matches({ [modifier]: true })}
 					<div
 						class="command"
-						class:active={modifier_keys.matches({ [modifier]: true })}
+						class:active={active}
+						class:folded={!active && !all_commands_visible}
 					>
 						<button
 							disabled={isDisabled(command)}

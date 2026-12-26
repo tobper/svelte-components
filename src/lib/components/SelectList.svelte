@@ -17,6 +17,7 @@
 	type ListItemOptionProps = ComponentProps<typeof ListItemOption>
 	type OnActivate = (option: T, value: string) => void | OnDeactivate
 	type OnDeactivate = () => void
+	type OnSelect = (option: T, value: string) => void
 
 	interface SelectList {
 		/**
@@ -111,7 +112,7 @@
 		/**
 		 * Callback is called when an option is selected.
 		 */
-		on_select?: (option: T, value: string) => void
+		on_select?: OnSelect
 
 		/**
 		 * ...

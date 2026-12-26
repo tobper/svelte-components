@@ -39,6 +39,14 @@
 		min-height: 1.5rem;
 		column-gap: 0;
 
+		.show-all-commands {
+			margin-right: auto;
+		}
+
+		.command {
+			display: inline flex;
+		}
+
 		button {
 			display: inline flex;
 			align-items: center;
@@ -64,64 +72,67 @@
 			}
 		}
 
-		.command {
-			transition-property: max-width opacity;
-			transition-duration: var(--transition__duration--fast);
-			transition-timing-function: var(--transition__easing--out-quart);
-		}
-
-		.caption {
-			transition-property: max-width;
-			transition-duration: var(--transition__duration--fast);
-			transition-timing-function: var(--transition__easing--out-quart);
-		}
-
-		.command button {
-			transition: gap var(--transition__duration--fast),
-		}
-
-		button:has(.caption) {
-			gap: 0;
-		}
-
 		.caption {
 			white-space: nowrap;
-			max-width: 0;
-			overflow: hidden;
 		}
 
-		.command {
-			display: inline flex;
-			interpolate-size: allow-keywords;
-			overflow: hidden;
-			max-width: max-content;
 
-			&:has(.caption) {
+		/* Animation */
+		interpolate-size: allow-keywords;
+
+		.command, .caption, button {
+			transition-duration: var(--transition__duration--fast);
+			transition-timing-function: var(--transition__easing--out-quart);
+		}
+
+		/*.all-commands {
+			transition-property: opacity;
+		}*/
+
+		.command {
+			max-width: max-content;
+			overflow: hidden;
+			transition-property: max-width opacity;
+		}
+
+		.caption {
+			max-width: max-content;
+			overflow: hidden;
+			transition-property: max-width;
+
+			&.folded {
+				max-width: 0;
+			}
+		}
+
+		button {
+			transition-property: gap;
+		}
+
+		.folded {
+			button {
+				gap: 0;
+			}
+
+			.caption {
+				max-width: 0;
+			}
+		}
+
+		&:not(:has(.active)) {
+			.command:has(.caption) {
 				opacity: .5;
 			}
 		}
 
 		&:has(.active) {
-			button {
-				gap: var(--space__small);
-			}
-
-			.command.active {
-				opacity: 1;
-
-				.caption {
-					max-width: max-content;
-				}
+			.all-commands {
+				opacity: .5;
 			}
 
 			.command:not(.active) {
-				max-width: 0;
-				opacity: 0;
+				opacity: 0.25;
 			}
-		}
-
-		.show_group {
-			margin-right: auto;
 		}
 	}
 }
