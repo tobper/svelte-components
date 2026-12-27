@@ -4,8 +4,8 @@
 	--palette__tertiary: #83cfc8;
 	--palette__variant-add: oklch(77% 0.125 140);
 	--palette__variant-delete: oklch(77% 0.15 20);
-	--palette__background-dark: hsl(220 13% 18%);
-	--palette__background-light: hsl(220 13% 90%);
+	--palette__background-dark: oklch(0.29 0.015 265);
+	--palette__background-light: oklch(0.9 0.006 265);
 
 	--palette__opacity--strong:   95%;
 	--palette__opacity--weak:     60%;
