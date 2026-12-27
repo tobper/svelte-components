@@ -1,0 +1,3 @@
+# Prettier settings are use by Svelte formatter
+semi: false
+singleQuote: true

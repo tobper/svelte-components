@@ -1,11 +1,12 @@
 <script lang="ts">
 	import { resolve } from '$app/paths'
 	import { page } from '$app/state'
-	import { Device, device, Layout, ListItemLink, SidebarToggleButton, Theme, ToggleButton, type Scheme } from '$lib/index.js'
+	import { CommandPalette, Device, device, KeyBindings, Layout, ListItemLink, SidebarToggleButton, Theme, ToggleButton, type Scheme } from '$lib/index.js'
 	import { IconAppWindow, IconBrandGithub, IconMenu2, IconMoon, IconSun, IconX } from '@tabler/icons-svelte-runes'
 	import { type LayoutRouteId } from './$types.js'
+	import { create_commands } from './commands.svelte.js'
+	import { create_context } from './context.svelte.js'
 	import { get_icon, nav_items } from './data.js'
-	import { create_scheme_context } from './theme_context.svelte.js'
 
 	let { children, data } = $props()
 	let { theme: current_theme } = $derived(data)
@@ -14,7 +15,8 @@
 		{ name: 'lines', text: 'Lines' },
 		{ name: 'neomorphism', text: 'Neomorphism' },
 	]
-	const scheme = create_scheme_context()
+	const context = create_context()
+	const { commands, options, key_map } = create_commands(context)
 
 	let header_and_footer_visible = $derived(!device.mobile || device.portrait)
 </script>
@@ -33,8 +35,20 @@
 		// background_light: '#e5e4e4',
 		// background_dark: '#272625'
 	}}
-	scheme={scheme.current}
+	scheme={context.scheme}
 	style={current_theme}
+/>
+
+<CommandPalette
+	bind:visible={context.command_palette_visible}
+	keys={command => key_map[command]}
+	icon={get_icon}
+	options={options}
+/>
+
+<KeyBindings
+	commands={commands}
+	mapping={key_map}
 />
 
 <Layout>
@@ -53,8 +67,8 @@
 				<ToggleButton
 					animation="rotate"
 					options={['light', 'dark', 'system'] as Array<Scheme>}
-					value={scheme.current}
-					onchange={new_scheme => scheme.current = new_scheme}
+					value={context.scheme}
+					onchange={new_scheme => context.scheme = new_scheme}
 				>
 					{#snippet content(scheme)}
 						{#if scheme === 'light'}

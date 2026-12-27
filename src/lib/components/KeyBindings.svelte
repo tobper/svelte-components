@@ -64,6 +64,17 @@
 			command.action()
 		}
 	}
+
+	const safe_inputs = new Set(['button', 'checkbox', 'color', 'file', 'hidden', 'radio', 'range', 'reset', 'submit'])
+
+	function is_text_input(element: unknown) {
+		return (
+			element instanceof HTMLSelectElement ||
+			element instanceof HTMLTextAreaElement ||
+			(element instanceof HTMLElement && element.isContentEditable) ||
+			(element instanceof HTMLInputElement && !safe_inputs.has(element.tagName.toLowerCase()))
+		)
+	}
 </script>
 
 <svelte:window
@@ -73,8 +84,10 @@
 			handle(event)
 	}}
 	onkeypress={event => {
-		// Commands are not triggered when no modifier is used and focus is in a text input
-		if (!event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey && document.querySelector('input[type="text"]:focus'))
+		if (event.repeat || event.isComposing)
+			return
+
+		if (is_text_input(event.target) && !event.ctrlKey && !event.metaKey)
 			return
 
 		handle(event)
