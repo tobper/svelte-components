@@ -1,7 +1,7 @@
 <script lang="ts" generics="T">
-	import { wait_for_animation } from '$lib/css.js'
-	import { scroll_into_view } from '$lib/html.js'
-	import { async_value, type Deferred } from '$lib/reactivity.svelte.js'
+	import { wait_for_animation } from '#lib/css.js'
+	import { scroll_into_view } from '#lib/html.js'
+	import { async_value, type Deferred } from '#lib/reactivity.svelte.js'
 	import { tick, type ComponentProps } from 'svelte'
 	import type { ClassValue } from 'svelte/elements'
 	import { device } from '../../device.js'

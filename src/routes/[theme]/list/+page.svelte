@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, Card, CardContent, List, ListItemHeading, ListItemOption, ListItemSeparator, ListItemText, on_resize, PageContent, RadioGroup, SelectList, Stack } from '$lib/index.js'
+	import { Button, Card, CardContent, List, ListItemHeading, ListItemOption, ListItemSeparator, ListItemText, on_resize, PageContent, RadioGroup, SelectList, Stack } from '#lib/index.js'
 	import { IconApple, IconCancel, IconCarrot, IconInfoCircle, IconSkiJumping, IconSleigh } from '@tabler/icons-svelte-runes'
 	import { food, fruits, get_food_heading, random } from '../data.js'
 

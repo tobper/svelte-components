@@ -1,6 +1,6 @@
-import type { Content } from '$lib/components/Render.svelte'
-import { normalize } from '$lib/normalization'
-import { unique_id } from '$lib/unique_id'
+import type { Content } from '#lib/components/Render.svelte'
+import { normalize } from '#lib/normalization.js'
+import { unique_id } from '#lib/unique_id.js'
 import type { Attachment } from 'svelte/attachments'
 import { hash } from './hash'
 

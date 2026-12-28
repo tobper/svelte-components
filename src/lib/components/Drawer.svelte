@@ -1,7 +1,7 @@
 <script lang="ts">
+	import { get_root_style } from '#lib/css.js'
+	import { try_parse_milliseconds } from '#lib/time.js'
 	import { onNavigate } from '$app/navigation'
-	import { get_root_style } from '$lib/css'
-	import { try_parse_milliseconds } from '$lib/time'
 	import { untrack, type Snippet } from 'svelte'
 	import type { ClassValue } from 'svelte/elements'
 
@@ -43,7 +43,10 @@
 	})
 
 	// Close drawer on navigation
-	onNavigate(() => {
+	onNavigate(navigation => {
+		if (navigation.shallow && navigation.type === 'goto')
+			return
+
 		visible = false
 	})
 

@@ -1,5 +1,5 @@
 <script lang="ts" generics="T extends RemoteFormInput">
-    import type { RemoteForm, RemoteFormFields, RemoteFormInput } from '@sveltejs/kit'
+    import type { RemoteForm, RemoteFormFields, RemoteFormInput } from '$app/server'
 
     interface AsyncFormDebugProps {
     	form: RemoteForm<T, unknown>

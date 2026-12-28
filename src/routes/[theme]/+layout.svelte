@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths'
 	import { page } from '$app/state'
-	import { CommandPalette, Device, device, KeyBindings, Layout, ListItemLink, SidebarToggleButton, Theme, ToggleButton, type Scheme } from '$lib/index.js'
+	import { CommandPalette, Device, device, KeyBindings, Layout, ListItemLink, SidebarToggleButton, Theme, ToggleButton, type Scheme } from '#lib/index.js'
 	import { IconAppWindow, IconBrandGithub, IconMenu2, IconMoon, IconSun, IconX } from '@tabler/icons-svelte-runes'
 	import { type LayoutRouteId } from './$types.js'
 	import { create_commands } from './commands.svelte.js'

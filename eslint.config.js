@@ -1,26 +1,43 @@
 import js from '@eslint/js'
-import svelte from 'eslint-plugin-svelte'
-import globals from 'globals'
-import ts from 'typescript-eslint'
-import svelteConfig from './svelte.config.js'
 import stylistic from '@stylistic/eslint-plugin'
+import svelte from 'eslint-plugin-svelte'
+import { defineConfig, includeIgnoreFile } from 'eslint/config'
+import globals from 'globals'
+import path from 'node:path'
+import ts from 'typescript-eslint'
 
-// https://sveltejs.github.io/eslint-plugin-svelte/user-guide/#type-script-project
+const gitignorePath = path.resolve(import.meta.dirname, '.gitignore')
 
-/** @type {import('eslint').Linter.Config[]} */
-export default [
+export default defineConfig(
+	includeIgnoreFile(gitignorePath),
 	js.configs.recommended,
-	...ts.configs.recommended,
-	...svelte.configs.recommended,
+	ts.configs.recommended,
+	// ts.configs.recommendedTypeChecked,
+	svelte.configs.recommended,
 	{
 		plugins: {
-   		'@stylistic': stylistic
+			'@stylistic': stylistic
 		}
 	},
 	{
+		languageOptions: {
+			parserOptions: {
+				projectService: true
+			},
+			globals: {
+				...globals.browser,
+				...globals.node
+			}
+		},
 		rules: {
+			// Allow dangling commas to make git diffs easier
 			'comma-dangle': 'off',
+			// typescript-eslint strongly recommend that you do not use the no-undef lint rule on TypeScript projects.
+			// see: https://typescript-eslint.io/troubleshooting/faqs/eslint/#i-get-errors-from-the-no-undef-rule-about-global-variables-not-being-defined-even-though-there-are-no-typescript-errors
+			'no-undef': 'off',
+			// Disable semi colons
 			'semi': ['error', 'never'],
+			// Use single quotes for strings
 			'quotes': ['error', 'single', {
 				allowTemplateLiterals: true
 			}],
@@ -46,14 +63,6 @@ export default [
 		}
 	},
 	{
-		languageOptions: {
-			globals: {
-				...globals.browser,
-				...globals.node
-			}
-		}
-	},
-	{
 		files: [
 			'**/*.svelte',
 			'**/*.svelte.ts'
@@ -63,15 +72,7 @@ export default [
 				extraFileExtensions: ['.svelte'],
 				parser: ts.parser,
 				projectService: true,
-				svelteConfig,
 			}
 		}
-	},
-	{
-		ignores: [
-			'.svelte-kit/',
-			'build/',
-			'dist/'
-		]
 	}
-]
+)

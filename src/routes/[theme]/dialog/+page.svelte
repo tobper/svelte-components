@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, Card, CardContent, device, Dialog, DialogContent, Drawer, PageContent, TextField } from '$lib/index.js'
+	import { Button, Card, CardContent, device, Dialog, DialogContent, Drawer, PageContent, TextField } from '#lib/index.js'
 	import { IconHome } from '@tabler/icons-svelte-runes'
 	import { lorem } from '../data.js'
 

@@ -1,6 +1,6 @@
 import { goto } from '$app/navigation'
 import { resolve } from '$app/paths'
-import { createCommandsMap, match, type KeyMap } from '$lib'
+import { createCommandsMap, match, type KeyMap } from '#lib'
 import type { Context } from './context.svelte'
 import { nav_items } from './data'
 
@@ -26,7 +26,7 @@ export function create_commands(context: Context) {
 		icon: name,
 		label: name,
 		command: {
-			action: () => goto(resolve(`/neomorphism${path}`)),
+			action: () => goto(resolve(`neomorphism${path}`)),
 			label: `Goto "${name}" page`,
 		}
 	}))

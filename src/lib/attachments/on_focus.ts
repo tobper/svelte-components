@@ -1,4 +1,4 @@
-import { on } from '$lib/html'
+import { on } from '#lib/html.js'
 import type { Attachment } from 'svelte/attachments'
 
 export function on_focus(

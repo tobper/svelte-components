@@ -1,4 +1,4 @@
-import { get_element, on, type ElementReference } from '$lib/html'
+import { get_element, on, type ElementReference } from '#lib/html.js'
 import type { ActionReturn } from 'svelte/action'
 
 const menu_item_selector = '.menu-item:not([aria-disabled])'

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, Card, CardContent, Carousel, CheckboxField, device, Dialog, mappedTextNumber, PageContent, Stack, TextField, variants } from '$lib/index.js'
+	import { Button, Card, CardContent, Carousel, CheckboxField, device, Dialog, mappedTextNumber, PageContent, Stack, TextField, variants } from '#lib/index.js'
 	import { fruits } from '../data.js'
 
 	let dialog_visible = $state(false)

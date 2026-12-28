@@ -1,5 +1,5 @@
 <script lang="ts" generics="CommandName extends string">
-	import type { Command } from '$lib/commands'
+	import type { Command } from '#lib/commands.js'
 
 	export interface KeyBindingsProps<CommandName extends string> {
 		commands: Record<CommandName, Command>

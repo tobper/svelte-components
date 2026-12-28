@@ -115,6 +115,9 @@
 	})
 
 	beforeNavigate(navigation => {
+		if (navigation.shallow && navigation.type === 'goto')
+			return
+
 		check_navigation(() => navigation.cancel())
 	})
 
@@ -139,8 +142,8 @@
 
 <form
 	bind:this={element}
-	{id}
-	{method}
+	id={id}
+	method={method}
 	action={typeof action === 'string' ? action : undefined}
 	class={['form', class_name]}
 	class:form--delayed={timer.delayed}

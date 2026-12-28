@@ -1,4 +1,4 @@
-import type { Style } from '$lib'
+import type { Style } from '#lib'
 import { redirect } from '@sveltejs/kit'
 
 const default_theme: Style = 'neomorphism'

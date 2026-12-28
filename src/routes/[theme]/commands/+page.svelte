@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, Card, CardContent, Kbd, PageContent } from '$lib/index.js'
+	import { Button, Card, CardContent, Kbd, PageContent } from '#lib/index.js'
 	import { IconAppWindow } from '@tabler/icons-svelte-runes'
 	import { get_context } from '../context.svelte'
 

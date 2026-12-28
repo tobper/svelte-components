@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { on } from '$lib/html'
-	import { unique_id } from '$lib/unique_id'
-	import type { RemoteFormField } from '@sveltejs/kit'
+	import { on } from '#lib/html.js'
+	import { unique_id } from '#lib/unique_id.js'
+	import type { RemoteFormField } from '$app/server'
 	import { type ComponentProps, type Snippet } from 'svelte'
 	import type { ClassValue, HTMLInputAttributes } from 'svelte/elements'
 	import Button from '../Button.svelte'
@@ -113,13 +113,13 @@
 
 <Field
 	bind:element={field_element}
-	{error_hint}
-	{id}
-	{label}
-	{required}
 	class={field_class}
-	errors={field.issues()?.map(issue => issue.message)}
+	error_hint={error_hint}
+	errors={field.issues()?.map((issue) => issue.message)}
+	id={id}
+	label={label}
 	name={input?.name}
+	required={required}
 >
 	{#snippet content({ content_id, error_text, loading, in_progress })}
 		<div

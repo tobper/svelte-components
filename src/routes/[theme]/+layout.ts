@@ -1,4 +1,4 @@
-import type { Style } from '$lib/index.js'
+import type { Style } from '#lib/index.js'
 import { redirect } from '@sveltejs/kit'
 
 export const ssr = false

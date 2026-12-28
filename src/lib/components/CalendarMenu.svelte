@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { ElementReference } from '$lib/html.js'
+	import type { ElementReference } from '#lib/html.js'
 	import type { DateOnly, Period } from '@tobper/eon'
 	import type { ClassValue } from 'svelte/elements'
 	import { unique_id } from '../unique_id.js'

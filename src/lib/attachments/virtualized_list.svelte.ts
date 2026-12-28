@@ -1,6 +1,6 @@
-import { get_style } from '$lib/css'
-import { on } from '$lib/html'
-import type { Heading, ListItem, Option, Separator, Text } from '$lib/internal'
+import { get_style } from '#lib/css.js'
+import { on } from '#lib/html.js'
+import type { Heading, ListItem, Option, Separator, Text } from '#lib/internal/index.js'
 import type { Attachment } from 'svelte/attachments'
 import { on_resize } from './on_resize'
 

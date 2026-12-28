@@ -1,8 +1,8 @@
 <script lang="ts" generics="Icon">
-	import type { Command, CommandValue } from '$lib/commands'
-	import { handle_keyboard_event } from '$lib/html'
-	import { getModifierKeys } from '$lib/key_bindings.svelte'
-	import { create_normalized_lookup } from '$lib/normalization'
+	import type { Command, CommandValue } from '#lib/commands.js'
+	import { handle_keyboard_event } from '#lib/html.js'
+	import { getModifierKeys } from '#lib/key_bindings.svelte.js'
+	import { create_normalized_lookup } from '#lib/normalization.js'
 	import { tick, untrack } from 'svelte'
 	import type { CommandPaletteOption } from './CommandPalette.types'
 	import Dialog from './Dialog.svelte'

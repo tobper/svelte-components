@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { getTransition, type TransitionValue } from '$lib/animations'
+	import { getTransition, type TransitionValue } from '#lib/animations.js'
 	import type { ClassValue } from 'svelte/elements'
 	import ListItemContent, { type ListItemContentProps } from './ListItemContent.svelte'
 

@@ -1,4 +1,4 @@
-import type { Command, CommandValue } from '$lib/commands'
+import type { Command, CommandValue } from '#lib/commands.js'
 
 export type CommandPaletteOptionActivation = () => CommandPaletteOptionDeactivation | undefined
 export type CommandPaletteOptionDeactivation = () => void

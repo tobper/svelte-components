@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { get_root_style } from '$lib/css'
-	import { try_parse_milliseconds } from '$lib/time'
-	import { unique_id } from '$lib/unique_id'
+	import { get_root_style } from '#lib/css.js'
+	import { try_parse_milliseconds } from '#lib/time.js'
+	import { unique_id } from '#lib/unique_id.js'
 	import { untrack, type Snippet } from 'svelte'
 	import type { ClassValue } from 'svelte/elements'
 	import DialogContent from './DialogContent.svelte'

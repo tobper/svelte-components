@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { getTransition, type TransitionValue } from '$lib/animations.js'
-	import { on_hover } from '$lib/attachments/on_hover.js'
-	import { on } from '$lib/html.js'
+	import { getTransition, type TransitionValue } from '#lib/animations.js'
+	import { on_hover } from '#lib/attachments/on_hover.js'
+	import { on } from '#lib/html.js'
 	import type { ClassValue } from 'svelte/elements'
 	import { unique_id } from '../unique_id.js'
 	import { get_list_context } from './list_context.js'

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { reactive_value, type ReactiveBoolean } from '$lib/reactivity.svelte'
+	import { reactive_value, type ReactiveBoolean } from '#lib/reactivity.svelte.js'
 	import type { Snippet } from 'svelte'
 	import type { ClassValue } from 'svelte/elements'
 

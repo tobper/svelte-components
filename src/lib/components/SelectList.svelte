@@ -1,6 +1,6 @@
 <script lang="ts" generics="T">
-	import { create_list_items, find_options, map_list_options, type ListItem, type Option } from '$lib/internal'
-	import { create_normalized_lookup } from '$lib/normalization'
+	import { create_list_items, find_options, map_list_options, type ListItem, type Option } from '#lib/internal/index.js'
+	import { create_normalized_lookup } from '#lib/normalization.js'
 	import { untrack, type ComponentProps, type Snippet } from 'svelte'
 	import type { ClassValue, HTMLColAttributes } from 'svelte/elements'
 	import { list_navigation, on_resize, virtualized_list } from '../attachments'

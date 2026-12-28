@@ -1,6 +1,6 @@
 <script lang="ts">
-	import Stack from '$lib/components/Stack.svelte'
-	import { Button, Card, CardContent, Odometer, PageContent } from '$lib/index.js'
+	import Stack from '#lib/components/Stack.svelte'
+	import { Button, Card, CardContent, Odometer, PageContent } from '#lib/index.js'
 
 	const get_number = () => (Math.random() * 10000) - 5000
 	const get_time = () => new Date()

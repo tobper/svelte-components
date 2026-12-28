@@ -1,4 +1,4 @@
-import { create_normalized_lookup, match, seconds } from '$lib'
+import { create_normalized_lookup, match, seconds } from '#lib'
 import { IconAlignJustified, IconAppWindow, IconCalendar, IconCarouselHorizontal, IconForms, IconKeyboard, IconList, IconMenu, IconMessage, IconNotes, IconPalette, IconRectangle, IconSettings, IconSortAscendingNumbers, IconTable, IconTypography } from '@tabler/icons-svelte-runes'
 import type { Component } from 'svelte'
 

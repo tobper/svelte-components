@@ -1,4 +1,4 @@
-import type { Scheme } from '$lib'
+import type { Scheme } from '#lib'
 import { getContext, setContext } from 'svelte'
 
 const key = Symbol('Context')

@@ -1,4 +1,4 @@
-import { get_element, handle_keyboard_event, on, scroll_into_view, type ElementReference } from '$lib/html'
+import { get_element, handle_keyboard_event, on, scroll_into_view, type ElementReference } from '#lib/html.js'
 
 export function list_navigation({
 	on_activate,

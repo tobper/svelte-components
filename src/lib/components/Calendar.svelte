@@ -1,22 +1,22 @@
 <script lang="ts">
-	import { type ElementReference } from '$lib/html.js'
+	import { type ElementReference } from '#lib/html.js'
 	import {
-	    add_days,
-	    add_months,
-	    add_weeks,
-	    eon,
-	    get_calendar_dates,
-	    get_calendar_month_text,
-	    get_date_only_key,
-	    get_date_today,
-	    get_next_period,
-	    get_period_for_date,
-	    get_previous_period,
-	    is_same_date,
-	    period_contains_date,
-	    to_date,
-	    type DateOnly,
-	    type Period
+		add_days,
+		add_months,
+		add_weeks,
+		eon,
+		get_calendar_dates,
+		get_calendar_month_text,
+		get_date_only_key,
+		get_date_today,
+		get_next_period,
+		get_period_for_date,
+		get_previous_period,
+		is_same_date,
+		period_contains_date,
+		to_date,
+		type DateOnly,
+		type Period
 	} from '@tobper/eon'
 	import { tick, untrack } from 'svelte'
 	import type { ClassValue } from 'svelte/elements'

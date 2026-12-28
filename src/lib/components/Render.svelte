@@ -3,7 +3,7 @@
 </script>
 
 <script lang="ts">
-	import { is_snippet } from '$lib/snippets'
+	import { is_snippet } from '#lib/snippets.js'
 	import type { Component, Snippet } from 'svelte'
 
 	export interface RenderProps {

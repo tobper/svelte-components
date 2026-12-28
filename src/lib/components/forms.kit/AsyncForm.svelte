@@ -1,7 +1,7 @@
 <script lang="ts" generics="Model extends RemoteFormInput, Result">
+	import { on } from '#lib/html.js'
 	import { beforeNavigate } from '$app/navigation'
-	import { on } from '$lib/html.js'
-	import { type RemoteForm, type RemoteFormFields, type RemoteFormInput, type RemoteFormIssue } from '@sveltejs/kit'
+	import type { RemoteForm, RemoteFormFields, RemoteFormInput, RemoteFormIssue } from '$app/server'
 	import { tick, untrack, type Snippet } from 'svelte'
 	import { delayed_timer } from '../../reactivity.svelte.js'
 	import { unique_id } from '../../unique_id.js'
@@ -99,6 +99,9 @@
 	})
 
 	beforeNavigate(navigation => {
+		if (navigation.shallow && navigation.type === 'goto')
+			return
+
 		check_navigation(() => navigation.cancel())
 	})
 
@@ -116,7 +119,7 @@
 	   form
 			.querySelector<HTMLElement>(':is(input, select, textarea)[aria-invalid]:not(.hidden, [type=hidden], :disabled)')
 			?.focus()
-   }
+	}
 
 	function hash(value: unknown) {
 		return JSON.stringify(value)
@@ -173,7 +176,6 @@
 
 				// if (isHttpError(error) && error.status === 400)
 				// 	error_message = error.body.message;
-
 				await on_error?.(error)
 			}
 			finally {
@@ -181,14 +183,17 @@
 			}
 		}
 	)}
-	{id}
-	class={['form', {
-		'form--delayed': submit_timer.delayed,
-		'form--in_progress': loading || submitting,
-		'form--loading': loading,
-		'form--submitting': submitting,
-		'form--tainted': tainted
-	}]}
+	id={id}
+	class={[
+		'form',
+		{
+			'form--delayed': submit_timer.delayed,
+			'form--in_progress': loading || submitting,
+			'form--loading': loading,
+			'form--submitting': submitting,
+			'form--tainted': tainted
+		}
+	]}
 >
 	{@render children?.()}
 	{@render content?.(context)}

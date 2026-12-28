@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { device } from '$lib/device.js'
-	import { handle_keyboard_event } from '$lib/html.js'
+	import { device } from '#lib/device.js'
+	import { handle_keyboard_event } from '#lib/html.js'
 	import type { ClassValue, HTMLInputAttributes } from 'svelte/elements'
 	import { unique_id } from '../../unique_id.js'
 	import Render, { type Content } from '../Render.svelte'

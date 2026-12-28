@@ -21,8 +21,8 @@
 </script>
 
 <script lang="ts">
+	import { on_resize } from '#lib/attachments/index.js'
 	import { onNavigate } from '$app/navigation'
-	import { on_resize } from '$lib/attachments'
 	import { type Snippet } from 'svelte'
 	import { set_root_style } from '../css.js'
 	import { device } from '../device.js'
@@ -55,7 +55,10 @@
 		context.sidebar_fixed = !device.mobile && media.sidebar_over_threshold
 	})
 
-	onNavigate(() => {
+	onNavigate(navigation => {
+		if (navigation.shallow && navigation.type === 'goto')
+			return
+
 		context.sidebar_visible = false
 	})
 </script>

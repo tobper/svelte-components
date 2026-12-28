@@ -1,6 +1,6 @@
-import { get_style } from '$lib/css'
-import { get_element, type ElementReference } from '$lib/html'
-import { unique_id } from '$lib/unique_id'
+import { get_style } from '#lib/css.js'
+import { get_element, type ElementReference } from '#lib/html.js'
+import { unique_id } from '#lib/unique_id.js'
 import type { ActionReturn } from 'svelte/action'
 
 export interface AnchorParameters {
