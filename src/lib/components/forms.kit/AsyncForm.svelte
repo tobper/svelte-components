@@ -143,11 +143,7 @@
 	{@attach dialog_handler}
 	{...form.enhance(
 		async form => {
-			if (submitting)
-				return
-
 			error_message = ''
-			submitting = true
 			submit_timer.start()
 
 			try {
@@ -181,7 +177,6 @@
 				await on_error?.(error)
 			}
 			finally {
-				submitting = false
 				submit_timer.reset()
 			}
 		}
