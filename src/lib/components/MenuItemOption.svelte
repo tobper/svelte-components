@@ -35,7 +35,7 @@
 
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <div
-	use:menu_item_handlers={{
+	{@attach menu_item_handlers({
 		activate() {
 			// Do not toggle a radio that is already checked
 			if (type === 'single' || !checked) {
@@ -45,7 +45,7 @@
 
 			menu.close()
 		}
-	}}
+	})}
 	aria-disabled={disabled ? true : undefined}
 	aria-checked={checked ? true : undefined}
 	class={['menu-item menu-item-option', class_name]}

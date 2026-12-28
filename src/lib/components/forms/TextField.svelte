@@ -140,8 +140,12 @@
 	{#snippet content({ content_id, error_text, loading, in_progress })}
 		<div
 			bind:this={content_element}
-			class="field-content"
-			class:skeleton={loading}
+			class={[
+				'field-content',
+				{
+					'skeleton': loading
+				}
+			]}
 		>
 			{#if prefix}
 				<Render content={prefix} />
@@ -169,6 +173,7 @@
 </Field>
 
 {#snippet input(content_id: string, error_text: string | null, in_progress: boolean)}
+	<!-- svelte-ignore a11y_autofocus -->
 	<input
 		{...attachments}
 		{autocomplete}
@@ -264,14 +269,14 @@
 
 {#snippet field_suffix_icon()}
 	{#if suffix_icon}
-		<div class="field-suffix-icon" class:visible={!input_loading}>
+		<div class={['field-suffix-icon', { visible: !input_loading }]}>
 			<Render content={suffix_icon} />
 		</div>
 	{/if}
 {/snippet}
 
 {#snippet field_loading()}
-	<div class="field-loading" class:visible={input_loading}>
+	<div class={['field-loading', { visible: input_loading }]}>
 		<Loading bars />
 	</div>
 {/snippet}

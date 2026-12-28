@@ -41,6 +41,7 @@
 
 	let {
 		autofocus,
+		class: class_name,
 		current,
 		disabled = false,
 		element = $bindable(),
@@ -62,21 +63,27 @@
 	}: Button = $props()
 </script>
 
+<!-- svelte-ignore a11y_autofocus -->
 <button
 	bind:this={element}
 	{id}
 	{autofocus}
 	aria-current={current === false ? undefined : current}
 	aria-disabled={disabled || loading ? true : undefined}
-	class:button-cta={type === 'cta'}
-	class:button-plain={type === 'plain'}
-	class:button-outlined={type === 'outlined'}
-	class:button--round={rounded !== undefined ? rounded : !!icon && !text}
-	class:button--small={small}
-	class:variant-secondary={variant === 'secondary'}
-	class:variant-tertiary={variant === 'tertiary'}
-	class:variant-add={variant === 'add'}
-	class:variant-delete={variant === 'delete'}
+	class={[
+		class_name,
+		{
+			'button-cta': type === 'cta',
+			'button-plain': type === 'plain',
+			'button-outlined': type === 'outlined',
+			'button--round': rounded !== undefined ? rounded : !!icon && !text,
+			'button--small': small,
+			'variant-secondary': variant === 'secondary',
+			'variant-tertiary': variant === 'tertiary',
+			'variant-add': variant === 'add',
+			'variant-delete': variant === 'delete',
+		}
+	]}
 	tabindex={focusable ? 0 : -1}
 	type={submit ? 'submit' : 'button'}
 	onclick={event => {

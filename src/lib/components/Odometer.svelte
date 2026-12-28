@@ -18,6 +18,7 @@
 		value
 	}: Odometer = $props()
 
+	// svelte-ignore state_referenced_locally
 	let previous_value = $state<Value>(value)
 	let characters = $state<string[]>([])
 	let transitions_running = $state(0)
@@ -57,8 +58,8 @@
 	{#if transitions_running > 0}
 		{#key characters}
 			{#each characters as digits, index (index)}
-				{@const up = direction === 'up'}
-				{@const down = direction === 'down'}
+				{const up = $derived(direction === 'up')}
+				{const down = $derived(direction === 'down')}
 
 				<div
 					class={['digit', { up, down }]}

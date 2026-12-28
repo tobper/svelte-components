@@ -158,8 +158,7 @@
 >
 	{#snippet prefix()}
 		{#if is_multi_select(bound_value)}
-			{@const values = bound_value.map(date => ({ date, text: get_date_only_key(date)}))}
-			{#each values as { date, text }, index (text)}
+			{#each bound_value.map(date => ({ date, text: get_date_only_key(date)})) as { date, text }, index (text)}
 				<Button
 					disabled={readonly}
 					text={text}
@@ -205,8 +204,7 @@
 	{/if}
 
 	{#if name && is_multi_select(bound_value)}
-		{@const values = bound_value.map(get_date_only_key)}
-		{#each values as value (value)}
+		{#each bound_value.map(get_date_only_key) as value (value)}
 			<input type="hidden" {name} {value} />
 		{/each}
 	{/if}

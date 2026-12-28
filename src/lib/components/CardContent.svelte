@@ -25,9 +25,14 @@
 {/if}
 
 <div
-	class={['card-content', element_class]}
-	class:card-content--horizontal={horizontal}
-	class:card-content--fill={fill}
+	class={[
+		element_class,
+		'card-content',
+		{
+			'card-content--horizontal': horizontal,
+			'card-content--fill': fill,
+		}
+	]}
 >
 	{@render children()}
 </div>

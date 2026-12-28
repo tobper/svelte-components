@@ -33,7 +33,15 @@
 </script>
 
 {#if label}
-	<label class={['toggle-switch', class_name]} class:reversed={direction === 'reversed'}>
+	<label
+		class={[
+			'toggle-switch',
+			class_name,
+			{
+				reversed: direction === 'reversed'
+			}
+		]}
+	>
 		{@render input()}
 		{#if description}
 			<Stack gap="tiny" >

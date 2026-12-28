@@ -88,7 +88,7 @@
 		<nav>
 			<ul>
 				{#each nav_items as [text, relative_url] (text)}
-					{@const route_id: LayoutRouteId = `/[theme]${relative_url}`}
+					{const route_id = $derived(`/[theme]${relative_url}` as LayoutRouteId)}
 					<ListItemLink
 						current={page.route.id === route_id}
 						href={resolve(route_id, { theme: current_theme })}
@@ -102,7 +102,7 @@
 					<hr />
 				</Device>
 				{#each available_themes as { name, text } (name)}
-					{@const route_id = page.route.id as LayoutRouteId}
+					{const route_id = $derived(page.route.id as LayoutRouteId)}
 					<ListItemLink
 						current={current_theme === name}
 						href={resolve(route_id, { theme: name })}
@@ -139,8 +139,11 @@
 {#snippet sidebar_toggle()}
 	<SidebarToggleButton>
 		{#snippet content(open)}
-			{@const Icon = open ? IconX : IconMenu2}
-			<Icon />
+			{#if open}
+				<IconX />
+			{:else}
+				<IconMenu2 />
+			{/if}
 		{/snippet}
 	</SidebarToggleButton>
 {/snippet}

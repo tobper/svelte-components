@@ -1,4 +1,4 @@
-import type { ActionReturn } from 'svelte/action'
+import type { Attachment } from 'svelte/attachments'
 
 export interface PopoverParameters {
 	animation?: 'fade' | 'slide' | 'none'
@@ -7,26 +7,13 @@ export interface PopoverParameters {
 }
 
 export function popover(
-	element: HTMLElement,
-	options: PopoverParameters
-): ActionReturn<PopoverParameters> {
-	update(options)
-
-	return { destroy, update }
-
-	function destroy() {
-		element.hidePopover()
-		element.classList.remove('popover--modal')
-		element.classList.remove('popover--fade')
-		element.classList.remove('popover--slide')
-		element.classList.remove('popover--visible')
-	}
-
-	function update({
+	{
 		modal = false,
 		animation = 'none',
 		visible = false
-	}: PopoverParameters) {
+	}: PopoverParameters
+): Attachment<HTMLElement> {
+	return element => {
 		// We're using a class to toggle visible state instead of the 'popover-open' pseudo-class
 		// because for some reason the pseudo-class doesn't work on iOS. Popovers gets hidden
 		// but selectors checking if there is an open popover are still triggered.
@@ -37,5 +24,13 @@ export function popover(
 		element.classList.toggle('popover--slide', animation === 'slide')
 		element.classList.toggle('popover--visible', visible)
 		element.togglePopover(visible)
+
+		return function destroy() {
+			element.hidePopover()
+			element.classList.remove('popover--modal')
+			element.classList.remove('popover--fade')
+			element.classList.remove('popover--slide')
+			element.classList.remove('popover--visible')
+		}
 	}
 }

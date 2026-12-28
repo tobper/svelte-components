@@ -80,18 +80,18 @@
 </script>
 
 <div
-	use:anchor={{
+	{@attach anchor({
 		anchor: trigger,
 		match_width: width === 'anchor',
-	}}
-	use:menu_handlers={{
+	})}
+	{@attach menu_handlers({
 		trigger
-	}}
-	use:popover={{
+	})}
+	{@attach popover({
 		animation,
 		modal,
 		visible
-	}}
+	})}
 	ontoggle={event => {
 		visible = event.newState === 'open'
 

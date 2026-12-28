@@ -253,10 +253,10 @@
 	{/if}
 	<DialogFooter>
 		{#if active_option}
-			{@const option = active_option}
+			{const option = $derived(active_option)}
 
 			{#if option.modifiers}
-				<div class="show-all-commands" class:folded={all_commands_visible}>
+				<div class={['show-all-commands', { folded: all_commands_visible }]}>
 					<button onclick={toggleAllCommandsVisible}>
 						<span class="caption">
 							Show all commands
@@ -265,13 +265,17 @@
 					</button>
 				</div>
 
-				{@const modifiers = Object.entries(option.modifiers).filter(([, command]) => command)}
+				{const modifiers = $derived(Object.entries(option.modifiers).filter(([, command]) => command))}
 				{#each modifiers as [modifier, command] (modifier)}
-					{@const active = modifier_keys.matches({ [modifier]: true })}
+					{const active = $derived(modifier_keys.matches({ [modifier]: true }))}
 					<div
-						class="command"
-						class:active={active}
-						class:folded={!active && !all_commands_visible}
+						class={[
+							'command',
+							{
+								'active': active,
+								'folded': !active && !all_commands_visible,
+							}
+						]}
 					>
 						<button
 							disabled={isDisabled(command)}

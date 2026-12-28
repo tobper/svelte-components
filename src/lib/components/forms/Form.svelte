@@ -145,13 +145,18 @@
 	id={id}
 	method={method}
 	action={typeof action === 'string' ? action : undefined}
-	class={['form', class_name]}
-	class:form--delayed={timer.delayed}
-	class:form--in_progress={loading || submitting}
-	class:form--loading={loading}
-	class:form--submitting={submitting}
-	class:form--tainted={tainted}
-	use:enhance={
+	class={[
+		class_name,
+		'form',
+		{
+			'form--delayed': timer.delayed,
+			'form--in_progress': loading || submitting,
+			'form--loading': loading,
+			'form--submitting': submitting,
+			'form--tainted': tainted
+		}
+	]}
+	{@attach enhance(
 		async function prepare_request({ cancel }) {
 			error_message = null
 			field_errors = {}
@@ -221,7 +226,7 @@
 				await on_success?.(updated_model)
 			}
 		}
-	}
+	)}
 >
 	{@render children?.()}
 	{@render content?.(context)}

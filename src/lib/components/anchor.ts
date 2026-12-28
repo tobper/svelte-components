@@ -1,7 +1,7 @@
 import { get_style } from '#lib/css.js'
 import { get_element, type ElementReference } from '#lib/html.js'
 import { unique_id } from '#lib/unique_id.js'
-import type { ActionReturn } from 'svelte/action'
+import type { Attachment } from 'svelte/attachments'
 
 export interface AnchorParameters {
 	anchor: ElementReference
@@ -9,14 +9,9 @@ export interface AnchorParameters {
 }
 
 export function anchor(
-	element: HTMLElement,
 	options: AnchorParameters
-): ActionReturn<AnchorParameters> {
-	update(options)
-
-	return { update }
-
-	function update(options: AnchorParameters) {
+): Attachment<HTMLElement> {
+	return element => {
 		const anchor_element = get_element(options.anchor)
 
 		let anchor_name = get_style(anchor_element, 'anchor-name')

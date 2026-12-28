@@ -3,7 +3,6 @@
 	import Kbd from './Kbd.svelte'
 	import Render, { type Content } from './Render.svelte'
 
-
 	export interface ListItemContentProps {
 		/** Icon displayed left of the content */
 		icon?: Content | string
@@ -29,14 +28,15 @@
 <div class="list-item__content">
 	<header>
 		{#if icon}
-			{const text = typeof icon === 'string'}
-			<div class={['list-item__icon', { 'list-item__icon--text': text}]}>
-				{#if text}
+			{#if typeof icon === 'string'}
+				<div class="list-item__icon list-item__icon--text">
 					{icon[0].toUpperCase()}
-				{:else}
+				</div>
+			{:else}
+				<div class="list-item__icon">
 					<Render content={icon} />
-				{/if}
-			</div>
+				</div>
+			{/if}
 		{/if}
 
 		<div class="list-item__label text-truncate">

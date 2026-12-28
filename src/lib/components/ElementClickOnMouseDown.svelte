@@ -40,12 +40,11 @@
 
 			return function handle_link_click() {
 				const
-					// cspell:ignore sveltekitKeepfocus, sveltekitReplacestate
-					keepFocus = data('sveltekitKeepfocus'),
-					noScroll = data('sveltekitNoscroll'),
+					// cspell:ignore sveltekitReplacestate
+					reset = data('sveltekitReset'),
 					replaceState = data('sveltekitReplacestate')
 
-				goto(link.href, { keepFocus, noScroll, replaceState })
+				goto(link.href, { reset, replaceState })
 			}
 		}
 

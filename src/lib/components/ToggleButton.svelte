@@ -35,10 +35,14 @@
 
 <button
 	{title}
-	class={label_class}
-	class:button-outlined={type === 'outlined'}
-	class:button-plain={type === 'plain'}
-	class:button--round={!text}
+	class={[
+		label_class,
+		{
+			'button-outlined': type === 'outlined',
+			'button-plain': type === 'plain',
+			'button--round': !text,
+		}
+	]}
 	type="button"
 	onclick={event => {
 		if (disabled) {
@@ -55,9 +59,13 @@
 	}}
 >
 	<div
-		class="swap"
-		class:swap--flip={animation === 'flip'}
-		class:swap--rotate={animation === 'rotate'}
+		class={[
+			'swap',
+			{
+				'swap--flip': animation === 'flip',
+				'swap--rotate': animation === 'rotate',
+			}
+		]}
 		role="listbox"
 	>
 		<input

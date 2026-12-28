@@ -22,9 +22,13 @@
 
 <label
 	aria-current={checked ? true : undefined}
-	class="button-outlined"
-	class:button--small={small}
-	class:radio-button--optional={!required}
+	class={[
+		'button-outlined',
+		{
+			'button--small': small,
+			'radio-button--optional': !required
+		}
+	]}
 >
 	<div class="input-container">
 		<input

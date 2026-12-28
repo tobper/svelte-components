@@ -1,5 +1,5 @@
 import { get_element, on, type ElementReference } from '#lib/html.js'
-import type { ActionReturn } from 'svelte/action'
+import type { Attachment } from 'svelte/attachments'
 
 const menu_item_selector = '.menu-item:not([aria-disabled])'
 
@@ -12,100 +12,86 @@ interface MenuItemHandlerParameters {
 }
 
 export function menu_handlers(
-	menu: HTMLElement,
 	options: MenuHandlerParameters
-): ActionReturn<MenuHandlerParameters> {
-	let trigger: HTMLElement | null = null
-
-	const remove_menu_handlers = attach_menu_handlers()
-	let remove_trigger_handlers = attach_trigger_handlers(options)
-
-	return {
-		destroy() {
-			remove_menu_handlers()
-			remove_trigger_handlers?.()
-		},
-		update(options) {
-			remove_trigger_handlers?.()
-			remove_trigger_handlers = attach_trigger_handlers(options)
-		}
-	}
-
-	function attach_menu_handlers() {
-		return on(menu, {
-			focusout(event) {
-				onblur(event)
-			},
-			toggle(event) {
-				const opened =
-					event instanceof ToggleEvent &&
-					event.newState === 'open'
-
-				if (!opened)
-					return
-
-				// Do not set focus if a menu item is already focused
-				// This happens for instance when arrow up is pressed on the trigger
-				if (menu.matches(':focus-within'))
-					return
-
-				focus_first_menu_item(menu)
-			}
-		})
-	}
-
-	function attach_trigger_handlers(options: MenuHandlerParameters) {
-		trigger = get_element(options.trigger)
-
+): Attachment<HTMLElement> {
+	return menu => {
+		const trigger = get_element(options.trigger)
 		if (!trigger)
 			return
 
-		return on(trigger, {
-			blur(event) {
-				onblur(event)
-			},
-			click() {
-				menu.showPopover()
-			},
-			keydown(event) {
-				switch (event.key) {
-					case 'ArrowDown':
-						event.preventDefault()
-						menu.showPopover()
-						focus_first_menu_item(menu)
-						break
+		const remove_menu_handlers =
+			on(menu, {
+				focusout(event) {
+					onblur(event)
+				},
+				toggle(event) {
+					const opened =
+						event instanceof ToggleEvent &&
+						event.newState === 'open'
 
-					case 'ArrowUp':
-						event.preventDefault()
-						menu.showPopover()
-						focus_last_menu_item(menu)
-						break
+					if (!opened)
+						return
+
+					// Do not set focus if a menu item is already focused
+					// This happens for instance when arrow up is pressed on the trigger
+					if (menu.matches(':focus-within'))
+						return
+
+					focus_first_menu_item(menu)
 				}
-			}
-		})
-	}
+			})
 
-	function onblur(event: FocusEvent) {
-		const focused_element = event.relatedTarget
-		const keep_open =
-			focused_element instanceof Node &&
-			(
-				menu.contains(focused_element) ||
-				trigger?.contains(focused_element)
-			)
+		const remove_trigger_handlers =
+			on(trigger, {
+				blur(event) {
+					onblur(event)
+				},
+				click() {
+					menu.showPopover()
+				},
+				keydown(event) {
+					switch (event.key) {
+						case 'ArrowDown':
+							event.preventDefault()
+							menu.showPopover()
+							focus_first_menu_item(menu)
+							break
 
-		if (!keep_open)
-			menu.hidePopover()
+						case 'ArrowUp':
+							event.preventDefault()
+							menu.showPopover()
+							focus_last_menu_item(menu)
+							break
+					}
+				}
+			})
+
+		return function destroy() {
+			remove_menu_handlers()
+			remove_trigger_handlers?.()
+		}
+
+		function onblur(event: FocusEvent) {
+			const focused_element = event.relatedTarget
+			const keep_open =
+				focused_element instanceof Node &&
+				(
+					menu.contains(focused_element) ||
+					trigger?.contains(focused_element)
+				)
+
+			if (!keep_open)
+				menu.hidePopover()
+		}
 	}
 }
 
 export function menu_item_handlers(
-	menu_item: HTMLElement,
 	options: MenuItemHandlerParameters
-) {
-	const { activate } = options
-	const remove_event_listeners =
-		on(menu_item, {
+): Attachment<HTMLElement> {
+	return menu_item => {
+		const { activate } = options
+		return on(menu_item, {
 			blur() {
 				menu_item.tabIndex = -1
 			},
@@ -139,20 +125,15 @@ export function menu_item_handlers(
 			}
 		})
 
-	return {
-		destroy() {
-			remove_event_listeners()
+		function is_enabled() {
+			return !menu_item.matches('[aria-disabled]')
 		}
-	}
-
-	function is_enabled() {
-		return !menu_item.matches('[aria-disabled]')
 	}
 }
 
 function is_menu_item(child: Element): child is HTMLElement {
 	return (
-		child instanceof HTMLElement && 
+		child instanceof HTMLElement &&
 		child.matches(menu_item_selector)
 	)
 }

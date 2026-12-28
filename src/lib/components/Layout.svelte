@@ -84,10 +84,14 @@
 					context.sidebar_width = width
 					set_root_style('--layout-sidebar__width', `${width}px`)
 				})}
-				class="layout-sidebar"
-				class:layout-sidebar--fixed={context.sidebar_fixed}
-				class:layout-sidebar--folding={!context.sidebar_fixed}
-				class:layout-sidebar--visible={context.sidebar_visible}
+				class={[
+					'layout-sidebar',
+					{
+						'layout-sidebar--fixed': context.sidebar_fixed,
+						'layout-sidebar--folding': !context.sidebar_fixed,
+						'layout-sidebar--visible': context.sidebar_visible,
+					}
+				]}
 				onclick={({ target }) => {
 					// Hide sidebar if a link inside is clicked
 					if (target instanceof Element && target.closest('a')) {

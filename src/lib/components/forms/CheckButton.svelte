@@ -39,10 +39,15 @@
 <label
 	bind:this={element}
 	aria-checked={checked ? true : undefined}
-	class={['check-button', label_class]}
-	class:button-outlined={type === 'outlined'}
-	class:button-plain={type === 'plain'}
-	class:button--round={rounded ?? !text}
+	class={[
+	 	label_class,
+		'check-button',
+		{
+			'button-outlined': type === 'outlined',
+			'button-plain': type === 'plain',
+			'button--round': rounded ?? !text,
+		}
+	]}
 >
 	<div class="input-container">
 		<input
@@ -64,12 +69,16 @@
 	</div>
 
 	{#if content}
-		{const [on, off] = Array.isArray(content) ? content : [content, content]}
+		{const [on, off] = $derived(Array.isArray(content) ? content : [content, content])}
 		<div
-			class="swap"
-			class:swap--active={checked}
-			class:swap--flip={animation === 'flip'}
-			class:swap--rotate={animation === 'rotate'}
+			class={[
+				'swap',
+				{
+					'swap--active': checked,
+					'swap--flip': animation === 'flip',
+					'swap--rotate': animation === 'rotate',
+				}
+			]}
 		>
 			<span class="swap--on">
 				<Render content={on} />

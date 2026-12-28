@@ -22,9 +22,13 @@
 {/if}
 
 <div
-	class="dialog-content"
-	class:dialog-content--horizontal={horizontal}
-	class:dialog-content--fill={fill}
+	class={[
+		'dialog-content',
+		{
+			'dialog-content--horizontal': horizontal,
+			'dialog-content--fill': fill,
+		}
+	]}
 >
 	{@render children()}
 </div>

@@ -66,15 +66,15 @@
 </script>
 
 <div
-	use:anchor={{
+	{@attach anchor({
 		anchor: anchored_to ?? controlled_by,
 		match_width: true,
-	}}
-	use:popover={{
+	})}
+	{@attach popover({
 		animation: 'fade',
 		modal,
 		visible,
-	}}
+	})}
 	popover="auto"
 >
 	<div

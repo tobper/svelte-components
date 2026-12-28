@@ -19,6 +19,6 @@
 {:else if is_snippet(content)}
 	{@render content()}
 {:else}
-	{const Content = content}
+	{const Content = $derived(content)}
 	<Content />
 {/if}

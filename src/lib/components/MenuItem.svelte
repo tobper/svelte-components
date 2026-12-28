@@ -25,12 +25,12 @@
 </script>
 
 <div
-	use:menu_item_handlers={{
+	{@attach menu_item_handlers({
 		activate() {
 			on_activate?.()
 			menu.close()
 		}
-	}}
+	})}
 	aria-disabled={disabled ? true : undefined}
 	class={['menu-item', class_name]}
 	role="menuitem"

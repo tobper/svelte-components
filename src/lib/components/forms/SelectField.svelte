@@ -333,15 +333,15 @@
 >
 	{#if content_element && options.current.length}
 		<div
-			use:anchor={{
+			{@attach anchor({
 				anchor: content_element,
 				match_width: true
-			}}
-			use:popover={{
+			})}
+			{@attach popover({
 				animation: 'fade',
 				modal,
 				visible: menu_visible
-			}}
+			})}
 			popover="auto"
 			ontoggle={e => {
 				menu_visible = e.newState === 'open'
